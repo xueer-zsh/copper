@@ -1,8 +1,10 @@
 import pandas as pd
+import numpy as np
 
+            
 # 路径处理（避免转义警告，跨平台兼容）
 input_csv = "./data.csv"
-output_csv = "./dataf.csv"  # 覆盖原文件，如需保留原文件可改为 "./data_processed.csv"
+output_csv = "./dataf2.csv"  # 覆盖原文件，如需保留原文件可改为 "./data_processed.csv"
 
 # 读取CSV（自动适配中文编码，解决解码错误）
 try:
@@ -17,6 +19,42 @@ except UnicodeDecodeError:
 original_rows = len(df)
 print(f"原始数据总行数：{original_rows} 行（每行7个值）")
 
+
+
+
+# 数值清洗：处理诸如 '24/22'、空格、逗号等字符串，转换为数值；
+# 目标列中的非法值样本将被丢弃，静态列中的缺失将用中位数填充。
+def process_value(x):
+    # 处理单个元素
+    try:
+        # 如果是数值，直接返回
+        if isinstance(x, (int, float, np.number)):
+            return float(x)
+        # 如果是字符串，处理特殊格式
+        elif isinstance(x, str):
+            s = x.strip().replace(',', '')  # 去除空格和逗号
+            if '/' in s:
+                # 分割并取有效部分计算平均值
+                parts = [p.strip() for p in s.split('/') if p.strip()]
+                valid_parts = []
+                for p in parts:
+                    try:
+                        valid_parts.append(float(p))
+                    except:
+                        continue
+                if valid_parts:  # 确保有有效数值
+                    return sum(valid_parts) / len(valid_parts)
+            # 尝试直接转数值
+            return pd.to_numeric(s, errors='coerce')
+        else:
+            return np.nan  # 其他类型返回NaN
+    except:
+        return np.nan
+
+# 对每列应用处理函数
+for c in df.columns:
+    df[c] = df[c].apply(process_value)
+            
 # 第一步：删除含空值/无值的行（NaN、空字符串等）
 df_before_zero = df.copy()
 df = df.dropna(how='any')  # 只要任意一列无值（NaN），就删除整行

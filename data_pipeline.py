@@ -61,31 +61,7 @@ class PlatingTorchDataset(Dataset):
 
         self.static_cols = static_cols
         self.target_cols = target_cols
-
-        # 数值清洗：处理诸如 '24/22'、空格、逗号等字符串，转换为数值；
-        # 目标列中的非法值样本将被丢弃，静态列中的缺失将用中位数填充。
-        def _parse_num(x):
-            if pd.isna(x):
-                return np.nan
-            if isinstance(x, (int, float, np.number)):
-                return float(x)
-            try:
-                s = str(x).strip().replace(',', '')
-                if '/' in s:
-                    parts = [p.strip() for p in s.split('/') if p.strip()]
-                    for p in parts:  # 策略：取第一个可解析的部分
-                        try:
-                            return float(p)
-                        except Exception:
-                            continue
-                    return np.nan
-                return float(pd.to_numeric(s, errors='coerce'))
-            except Exception:
-                return np.nan
-
-        cols_to_parse = [c for c in set(static_cols + target_cols) if c in df.columns]
-        for c in cols_to_parse:
-            df[c] = df[c].apply(_parse_num)
+        
 
         before = len(df)
         mask = df[target_cols].notna().all(axis=1)
@@ -103,8 +79,15 @@ class PlatingTorchDataset(Dataset):
         statics = []
         targets = []
         for i in range(0, len(df)):
-            static = df.loc[i, static_cols].values.astype(np.float32)
-            target = df.loc[i, target_cols].values.astype(np.float32)
+            try:
+                static = df.loc[i, static_cols].values.astype(np.float32)
+                target = df.loc[i, target_cols].values.astype(np.float32)
+            except Exception as e:
+                print(f"Error processing row {i}: {e}")
+                print(f"static data: {df.loc[i, static_cols].values}")
+                print(f"target data: {df.loc[i, target_cols].values}")
+                raise   
+            
             statics.append(static)
             targets.append(target)
         self.statics = np.stack(statics)
