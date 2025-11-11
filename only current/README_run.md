@@ -30,3 +30,7 @@ python inference.py --exp_dir .\checkpoints\20251110_162142 --model_filename dmr
 ```powershell
 
 python .\infer_f_gata.py --input_csv .\inf_data.csv --exp_dir .\checkpoints\20251110_162142 --output_csv output_data.csv --no_backup
+
+5.数据清洗
+```powershell
+python .\data_process.py --source_data data.csv --clean_data clean_data.csv
