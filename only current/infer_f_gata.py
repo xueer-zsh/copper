@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+from shutil import copy2
 
 import pandas as pd
 
@@ -40,69 +41,9 @@ def run(csv_path: str, exp_dir: str, out_col: str = "pred_current", model_filena
             f"\nExpected order (from meta.json): {static_cols}"
         )
 
-    # Coerce to numeric; if non-numeric values exist they become NaN
+    # Coerce to numeric
     feats = df[static_cols].apply(pd.to_numeric, errors="coerce")
 
-    # Simple, conservative NaN handling: fill with column median
-    if feats.isna().any().any():
-        feats = feats.fillna(feats.median(numeric_only=True))
-
-    preds = []
-    for _, row in feats.iterrows():
-        values = row.tolist()
-        pred = predict_params(values, dir=str(exp_dir), model_filename=model_filename)
-        preds.append(pred)
-
-    df[out_col] = preds
-import argparse
-import json
-from pathlib import Path
-from shutil import copy2
-
-import pandas as pd
-
-from inference import predict_params
-
-
-def run(csv_path: str, exp_dir: str, out_col: str = "pred_current", model_filename: str = "best.pth") -> pd.DataFrame:
-    """Compute predictions and return a DataFrame with a new column `out_col`.
-    This function does NOT modify the source CSV file.
-    """
-    exp_dir = Path(exp_dir)
-    csv_file = Path(csv_path)
-
-    if not exp_dir.is_dir():
-        raise SystemExit(f"exp_dir not found: {exp_dir}")
-
-    meta_path = exp_dir / "meta.json"
-    if not meta_path.is_file():
-        raise SystemExit(f"meta.json not found in exp_dir: {meta_path}")
-
-    if not csv_file.is_file():
-        raise SystemExit(f"CSV not found: {csv_file}")
-
-    with meta_path.open("r", encoding="utf-8") as f:
-        meta = json.load(f)
-
-    static_cols = meta.get("static_cols")
-    if not isinstance(static_cols, list) or not static_cols:
-        raise SystemExit("meta.json missing 'static_cols' list")
-
-    # Load CSV
-    df = pd.read_csv(csv_file)
-
-    # Validate columns
-    missing = [c for c in static_cols if c not in df.columns]
-    if missing:
-        raise SystemExit(
-            "Columns missing in CSV: " + ", ".join(missing) +
-            f"\nExpected order (from meta.json): {static_cols}"
-        )
-
-    # Coerce to numeric; if non-numeric values exist they become NaN
-    feats = df[static_cols].apply(pd.to_numeric, errors="coerce")
-
-    # Simple, conservative NaN handling: fill with column median
     if feats.isna().any().any():
         feats = feats.fillna(feats.median(numeric_only=True))
 
@@ -114,7 +55,6 @@ def run(csv_path: str, exp_dir: str, out_col: str = "pred_current", model_filena
 
     df[out_col] = preds
 
-    # Do NOT write back to the source CSV here. Return the DataFrame so caller may save it where desired.
     print(f"Computed {len(df)} predictions (column: {out_col}). Not writing to source CSV.")
     return df
 

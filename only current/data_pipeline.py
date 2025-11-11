@@ -44,12 +44,7 @@ def generate_synthetic_csv(path='data_synth.csv', n=500, seed=42):
 
 class PlatingTorchDataset(Dataset):
     def __init__(self, csv_path=None, static_cols=None, target_cols=None, *, scaler=None, dump_scaler_path=None, df=None):
-        """通用数据集
-
-        - 可传入 df（优先于 csv_path）以便外部完成 train/val 划分。
-        - 可传入已有 scaler（则仅 transform，不再 fit）。
-        - dump_scaler_path：仅当内部 fit scaler 时才会保存到该路径；传入外部 scaler 时不保存。
-        """
+        
         if df is None:
             assert csv_path is not None, "Either df or csv_path must be provided"
             df = pd.read_csv(csv_path)

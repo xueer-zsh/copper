@@ -17,12 +17,11 @@ class SimpleDMRI_Former(nn.Module):
         self.current_min, self.current_max = 10,35
 
     def forward(self, static):
-        # static: (batch, n_static)
         b = static.size(0)
-        s = F.relu(self.static_proj(static))  # (batch, d_model)
+        s = F.relu(self.static_proj(static)) 
         joint = s
-        x = F.relu(self.fc(joint)).unsqueeze(1)  # (batch, 1, d_model)
-        x = self.transformer(x).squeeze(1)  # (batch, d_model)
+        x = F.relu(self.fc(joint)).unsqueeze(1) 
+        x = self.transformer(x).squeeze(1)  
 
         params_raw = self.param_head(x)
 

@@ -31,7 +31,7 @@ def main():
     parser.add_argument("--features", "-f", nargs="+", type=float, required=True, help="Static features in order specified by exp_dir/meta.json -> static_cols")
     args = parser.parse_args()
 
-    # Basic validation for existence
+    # validation for existence
     if not os.path.isdir(args.exp_dir):
         raise SystemExit(f"exp_dir not found: {args.exp_dir}")
 

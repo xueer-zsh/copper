@@ -20,7 +20,7 @@ python train_full.py --csv train_data.csv --epochs 30 --batch_size 32
 ```powershell
 方式一：命令行脚本（推荐）
 python inference.py --exp_dir .\checkpoints\20251110_162142 --features 313736.8 1.2 0 4 3.0 70 28.3
-(参数顺序：area thickness length ar target_via，以空格间隔)
+(参数顺序：area thickness length ar time target_via，以空格间隔)
 
 可选：指定不同的模型文件名
 python inference.py --exp_dir .\checkpoints\20251110_162142 --model_filename dmrl_former_smoke_.pth --features 313736.8 1.2 0.4 3.0 70 28.3

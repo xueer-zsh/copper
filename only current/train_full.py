@@ -25,12 +25,12 @@ def set_seed(seed: int):
 
 def focal_regression_loss(pred, target, gamma=1.0, eps=1e-6):
     err = pred - target
-    if err.dim() == 1: # 视为 (B, 1)
+    if err.dim() == 1:
         err = err.unsqueeze(1)
-    mse = err.pow(2)                # (B, D)
-    abs_err = err.abs()             # (B, D)
-    abs_err_mean = abs_err.mean(dim=1)  # (B,)
-    weight = (abs_err_mean / (abs_err_mean + eps)).pow(gamma)  # (B,)
+    mse = err.pow(2)
+    abs_err = err.abs() 
+    abs_err_mean = abs_err.mean(dim=1)  
+    weight = (abs_err_mean / (abs_err_mean + eps)).pow(gamma) 
     loss = (mse.mean(dim=1) * (1.0 + weight)).mean()
     return loss
 
@@ -38,7 +38,7 @@ def focal_regression_loss(pred, target, gamma=1.0, eps=1e-6):
 def train(args):
     set_seed(args.seed)
 
-    # 读取数据并按比例划分
+    # 按比例划分train/val
     df_all = pd.read_csv(args.csv)
     train_df, val_df = train_test_split(
         df_all, test_size=args.val_ratio, random_state=args.seed, shuffle=True
@@ -51,7 +51,7 @@ def train(args):
     ds_train = PlatingTorchDataset(df=train_df, dump_scaler_path=scaler_path)
     ds_val = PlatingTorchDataset(df=val_df, scaler=ds_train.static_scaler)
 
-    # DataLoader 参数（Windows 上建议逐步提高 num_workers）
+    # DataLoader 参数（Windows 上可以逐步提高 num_workers）
     use_cuda = torch.cuda.is_available()
     pin_memory = True if use_cuda else False
     num_workers = args.num_workers
@@ -104,7 +104,7 @@ def train(args):
         scheduler.step()
         train_avg = total_loss / max(1, total_samples)
 
-        # 验证阶段
+        # 验证
         model.eval()
         cur_mae_sum = 0.0
         n_val = 0
