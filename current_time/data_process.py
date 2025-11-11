@@ -3,7 +3,7 @@ import numpy as np
 
 # 路径处理（避免转义警告，跨平台兼容）
 input_csv = "./data.csv"
-output_csv = "./data_clean.csv"  # 覆盖原文件，如需保留原文件可改为 "./data_processed.csv"
+output_csv = "./clean_data.csv"  # 覆盖原文件，如需保留原文件可改为 "./data_processed.csv"
 
 # 读取CSV（自动适配中文编码，解决解码错误）
 try:

@@ -73,10 +73,11 @@ def run(csv_path: str, exp_dir: str, out_path: str = "final_data.csv", model_fil
     # optionally save a backup of the original csv (unchanged)
     if save_backup:
         backup_path = csv_file.with_suffix(csv_file.suffix + ".bak")
-        df.to_csv(backup_path, index=False, encoding="utf-8-sig")
+        df.to_csv(backup_path, index=False, encoding="utf-8")
 
     # Write results to out_path (do not overwrite original csv unless user set out_path to same)
-    out_df.to_csv(out_path, index=False, encoding="utf-8-sig")
+    out_path=os.path.join(exp_dir, out_path)
+    out_df.to_csv(out_path, index=False, encoding="utf-8")
     print(f"Wrote {len(out_df)} rows with predictions to {out_path} (columns: pred_current, pred_time).")
 
 

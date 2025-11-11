@@ -156,11 +156,8 @@ def train(args):
                 break
 
     # 保存最后权重（带时间戳）
-    last_fixed = os.path.join(args.out_dir, 'dmrl_former_smoke.pth')
-    torch.save(model.state_dict(), last_fixed)
-    model_filename = "dmrl_former_smoke_.pth"
-    final_path = os.path.join(args.out_dir, model_filename)
-    torch.save(model.state_dict(), final_path)
+    last_path = os.path.join(args.out_dir, 'dmrl_former_smoke.pth')
+    torch.save(model.state_dict(), last_path)
 
     # 写入 meta.json
     meta = {
@@ -188,8 +185,7 @@ def train(args):
         },
         'artifacts': {
             'best_path': os.path.join(args.out_dir, 'best.pth') if os.path.exists(best_path) else None,
-            'last_fixed': last_fixed,
-            'final_path': final_path,
+            'last_path': last_path,
             'scaler_path': scaler_path
         },
         'created': datetime.datetime.now().isoformat()
@@ -197,7 +193,7 @@ def train(args):
     with open(os.path.join(args.out_dir, 'meta.json'), 'w', encoding='utf-8') as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
 
-    print(f'Training finished. Best: {best_path if os.path.exists(best_path) else "(not improved)"} | Final: {final_path}')
+    print(f'Training finished. Best: {best_path if os.path.exists(best_path) else "(not improved)"} | Last: {last_path}')
 
 
 if __name__ == '__main__':
@@ -207,7 +203,7 @@ if __name__ == '__main__':
     parser.add_argument('--batch_size', type=int, default=32)
     parser.add_argument('--lr', type=float, default=5e-4)
     parser.add_argument('--out_dir', type=str, default=f".\checkpoints\{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}")
-    parser.add_argument('--seed', type=int, default=42)
+    parser.add_argument('--seed', type=int, default=37)
     parser.add_argument('--val_ratio', type=float, default=0.2)
     parser.add_argument('--use_amp', action='store_true')
     parser.add_argument('--patience', type=int, default=30)
