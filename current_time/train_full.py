@@ -24,18 +24,16 @@ def set_seed(seed: int):
 
 
 def focal_regression_loss(pred, target, gamma=1.0, eps=1e-6):
-    """Focal 风格的回归损失，支持 (B,) 或 (B, D) 形状。
-
+    """Focal 风格的回归损失
     - 对每个样本先计算特征维度上的均方误差，再按样本级别用 |err| 的均值构造权重。
     """
     err = pred - target
     if err.dim() == 1:
-        # 视为 (B, 1)
         err = err.unsqueeze(1)
-    mse = err.pow(2)                # (B, D)
-    abs_err = err.abs()             # (B, D)
-    abs_err_mean = abs_err.mean(dim=1)  # (B,)
-    weight = (abs_err_mean / (abs_err_mean + eps)).pow(gamma)  # (B,)
+    mse = err.pow(2)
+    abs_err = err.abs()        
+    abs_err_mean = abs_err.mean(dim=1)  
+    weight = (abs_err_mean / (abs_err_mean + eps)).pow(gamma)  
     loss = (mse.mean(dim=1) * (1.0 + weight)).mean()
     return loss
 
@@ -43,7 +41,7 @@ def focal_regression_loss(pred, target, gamma=1.0, eps=1e-6):
 def train(args):
     set_seed(args.seed)
 
-    # 读取数据并按比例划分
+    # 按比例划分train/val   
     df_all = pd.read_csv(args.csv)
     train_df, val_df = train_test_split(
         df_all, test_size=args.val_ratio, random_state=args.seed, shuffle=True
@@ -56,7 +54,7 @@ def train(args):
     ds_train = PlatingTorchDataset(df=train_df, dump_scaler_path=scaler_path)
     ds_val = PlatingTorchDataset(df=val_df, scaler=ds_train.static_scaler)
 
-    # DataLoader 参数（Windows 上建议逐步提高 num_workers）
+    # DataLoader 参数（Windows 上可以逐步提高 num_workers）
     use_cuda = torch.cuda.is_available()
     pin_memory = True if use_cuda else False
     num_workers = args.num_workers
@@ -98,13 +96,13 @@ def train(args):
 
             optimizer.zero_grad()
             with torch.cuda.amp.autocast(enabled=use_amp):
-                preds = model(static)  # (B, 2): [:,0]=current, [:,1]=time
+                preds = model(static)
 
                 # targets: [current, time]
                 target_current = target[:, 0]
                 target_time = target[:, 1]
 
-                # 损失项：对两个目标分别计算 MSE 并求和
+                # 损失
                 loss_current = F.mse_loss(preds[:, 0], target_current)
                 loss_time = F.mse_loss(preds[:, 1], target_time)
                 loss = loss_current + loss_time
@@ -120,7 +118,7 @@ def train(args):
         scheduler.step()
         train_avg = total_loss / max(1, total_samples)
 
-        # 验证阶段
+        # 验证
         model.eval()
         mae_current_sum = 0.0
         mae_time_sum = 0.0

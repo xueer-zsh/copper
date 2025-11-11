@@ -1,9 +1,9 @@
 import pandas as pd
 import numpy as np
 
-# 路径处理（避免转义警告，跨平台兼容）
+# 路径处理
 input_csv = "./data.csv"
-output_csv = "./clean_data.csv"  # 覆盖原文件，如需保留原文件可改为 "./data_processed.csv"
+output_csv = "./clean_data.csv"  
 
 # 读取CSV（自动适配中文编码，解决解码错误）
 try:
@@ -14,13 +14,12 @@ except UnicodeDecodeError:
     except UnicodeDecodeError:
         df = pd.read_csv(input_csv, encoding='utf-8')
 
-# 记录原始数据行数（方便核对删除情况）
 original_rows = len(df)
 print(f"原始数据总行数：{original_rows} 行（每行7个值）")
 
 
 # 数值清洗：处理诸如 '24/22'、空格、逗号等字符串，转换为数值；
-# 目标列中的非法值样本将被丢弃，静态列中的缺失将用中位数填充。
+# 目标列中的非法值样本将被丢弃，静态列中的缺失将用均值填充。
 def process_value(x):
     # 处理单个元素
     try:
@@ -29,7 +28,7 @@ def process_value(x):
             return float(x)
         # 如果是字符串，处理特殊格式
         elif isinstance(x, str):
-            s = x.strip().replace(',', '')  # 去除空格和逗号
+            s = x.strip().replace(',', '')
             if '/' in s:
                 # 分割并取有效部分计算平均值
                 parts = [p.strip() for p in s.split('/') if p.strip()]
@@ -39,27 +38,26 @@ def process_value(x):
                         valid_parts.append(float(p))
                     except:
                         continue
-                if valid_parts:  # 确保有有效数值
+                if valid_parts:
                     return sum(valid_parts) / len(valid_parts)
-            # 尝试直接转数值
             return pd.to_numeric(s, errors='coerce')
         else:
-            return np.nan  # 其他类型返回NaN
+            return np.nan
     except:
         return np.nan
 
-# 对每列应用处理函数
 for c in df.columns:
     df[c] = df[c].apply(process_value)
-# 第一步：删除含空值/无值的行（NaN、空字符串等）
+    
+# 第二步：删除含空值/无值的行（NaN、空字符串等）
 df_before_zero = df.copy()
-df = df.dropna(how='any')  # 只要任意一列无值（NaN），就删除整行
+df = df.dropna(how='any')  
 deleted_nan_rows = len(df_before_zero) - len(df)
 print(f"已删除含空值/无值的行：{deleted_nan_rows} 行")
 
 # 第二步：删除含零值的行（只要任意一列有0，就删除整行）
 df_before_zero = df.copy()
-df = df[(df != 0).all(axis=1)]  # 所有列都不为0才保留
+df = df[(df != 0).all(axis=1)]
 deleted_zero_rows = len(df_before_zero) - len(df)
 print(f"已删除含零值的行：{deleted_zero_rows} 行")
 
@@ -81,7 +79,7 @@ if not set(required_cols).issubset(df.columns):
 df['area'] = (df['width'] * df['length']).round(5)
 df['ar'] = (df['thickness'] / df['aperture']).round(5)
 
-#将'ar'列移动到合适位置,将'ar'列插入到'aperture'列之后（符合需求位置）
+#将'ar'列移动到合适位置,将'ar'列插入到'aperture'列之后
 width_idx = df.columns.get_loc('width')
 aperture_idx = df.columns.get_loc('aperture')
 new_columns = df.columns[:width_idx+1].tolist() + ['area'] + df.columns[width_idx+1:aperture_idx+1].tolist() + ['ar']+ df.columns[aperture_idx+1:-2].tolist()
@@ -90,7 +88,7 @@ print(f"'area'列新位置索引：{width_idx + 1}")
 df = df.reindex(columns=new_columns)
 print(f"新列顺序：{new_columns}")
 
-# 保存处理后的CSV（使用UTF-8编码，兼容性更好）
+# 保存处理后的CSV
 df.to_csv(output_csv, index=False, encoding='utf-8')
 
 print(f"\n✅ 处理完成！")

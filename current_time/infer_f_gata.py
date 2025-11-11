@@ -29,10 +29,8 @@ def run(csv_path: str, exp_dir: str, out_path: str = "final_data.csv", model_fil
     if not isinstance(static_cols, list) or not static_cols:
         raise SystemExit("meta.json missing 'static_cols' list")
 
-    # Load CSV
     df = pd.read_csv(csv_file)
 
-    # Validate columns
     missing = [c for c in static_cols if c not in df.columns]
     if missing:
         raise SystemExit(
@@ -40,7 +38,7 @@ def run(csv_path: str, exp_dir: str, out_path: str = "final_data.csv", model_fil
             f"\nExpected order (from meta.json): {static_cols}"
         )
 
-    # Coerce to numeric; if non-numeric values exist they become NaN
+    # Coerce to numeric
     feats = df[static_cols].apply(pd.to_numeric, errors="coerce")
 
     # Simple, conservative NaN handling: fill with column median
@@ -65,20 +63,18 @@ def run(csv_path: str, exp_dir: str, out_path: str = "final_data.csv", model_fil
         cur_preds.append(cur_val)
         time_preds.append(time_val)
 
-    # Append predictions to a copy of original dataframe and write to new out_path
     out_df = df.copy()
     out_df['pred_current'] = cur_preds
     out_df['pred_time'] = time_preds
 
-    # optionally save a backup of the original csv (unchanged)
     if save_backup:
         backup_path = csv_file.with_suffix(csv_file.suffix + ".bak")
         df.to_csv(backup_path, index=False, encoding="utf-8")
 
-    # Write results to out_path (do not overwrite original csv unless user set out_path to same)
     out_path=os.path.join(exp_dir, out_path)
     out_df.to_csv(out_path, index=False, encoding="utf-8")
-    print(f"Wrote {len(out_df)} rows with predictions to {out_path} (columns: pred_current, pred_time).")
+    print(f"Computed {len(out_df)} predictions (columns: pred_current, pred_time).Not writing to source CSV.")
+    print(f"Saved final CSV with inputs+predictions to: {out_path} ")
 
 
 def main():
