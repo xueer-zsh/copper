@@ -29,3 +29,8 @@ python inference.py --exp_dir .\checkpoints\20251111——093331 --model_filenam
 ```powershell
 
 python .\infer_f_gata.py --input_csv .\inf_data2.csv --exp_dir .\checkpoints\20251111——093331 --output_csv .\final_data.csv --no_backup
+
+
+5.数据清洗
+```powershell
+python .\data_process.py --source_data data.csv --clean_data clean_data.csv
