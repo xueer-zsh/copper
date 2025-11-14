@@ -33,9 +33,8 @@ DMRI-Former — 项目说明（与当前代码同步）
 
 数据字段（建议）
 - 建议 CSV 包含：
-  - 批次/几何：`length, width, thickness, aperture，target_via，time`
-  - 训练目标： `current ` 作为模型要预测的逆参数（训练时作为 target）
-
+  - 批次/几何：`length, width, area面积, thickness, aperture,ar厚径比, pre_current板电电流, pre_tim板电电流, target_via,time`
+  - 训练目标： `current ` 作为模型要预测的逆参数(训练时作为 target)
 
 
 

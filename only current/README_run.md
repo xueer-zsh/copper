@@ -26,7 +26,7 @@ python inference.py --exp_dir .\checkpoints\20251110_162142 --features 313736.8 
 python inference.py --exp_dir .\checkpoints\20251110_162142 --model_filename dmrl_former_smoke_.pth --features 313736.8 1.2 0.4 3.0 70 28.3
 
 
-4. 批量推理保存
+4. 批量推理保存(./checkpoints/20251031_140859下的权重是当前最好的)
 ```powershell
 
 python .\infer_f_gata.py --input_csv .\inf_data.csv --exp_dir .\checkpoints\20251110_162142 --output_csv output_data.csv --no_backup

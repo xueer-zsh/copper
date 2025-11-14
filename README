@@ -1,0 +1,39 @@
+```add_pre
+数据字段（建议）
+- 建议 CSV 包含：
+  - 批次/几何：`length, width, area面积, thickness, aperture,ar厚径比, pre_current板电电流, pre_tim板电电流, target_via,time`
+  - 训练目标： `current ` 作为模型要预测的逆参数(训练时作为 target)
+
+
+```current_time
+数据字段（建议）
+- 建议 CSV 包含：
+  - 批次/几何：`length, width, area面积, thickness, aperture, ar厚径比, target_via`
+  - 训练目标： `current, time ` 作为模型要预测的逆参数(训练时作为 target)
+
+```only_current
+数据字段（建议）
+- 建议 CSV 包含：
+  - 批次/几何：`length, width, area面积, thickness, aperture,ar厚径比,time,target_via`
+  - 训练目标： `current ` 作为模型要预测的逆参数(训练时作为 target)
+
+./checkpooints模型权重文件夹(按时间记录)
+README_DMRI_Former.md说明文档
+README_run.md运行说明
+requirements.txt依赖包列表
+data_process.py数据清洗脚本
+data_pipeline.py数据处理脚本
+train_full.py训练脚本
+model.py模型定义脚本
+inference.py单推理脚本
+infer_f_gata.py批量推理并导出脚本
+
+data.csv原始导入数据集
+clean_data.csv清洗后数据集
+train_data.csv训练集
+infer_data.csv推理集
+output.csv推理结果(存储在对应权重文件夹下)
+
+
+
+
