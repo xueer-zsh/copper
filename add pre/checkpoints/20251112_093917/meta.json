@@ -1,0 +1,38 @@
+{
+  "seed": 37,
+  "static_cols": [
+    "area",
+    "thickness",
+    "aperture",
+    "ar",
+    "pre_current",
+    "pre_time",
+    "time",
+    "target_via"
+  ],
+  "target_cols": [
+    "current"
+  ],
+  "device": "cpu",
+  "hparams": {
+    "epochs": 30,
+    "batch_size": 32,
+    "lr": 0.0005,
+    "weight_decay": 1e-05,
+    "scheduler": "CosineAnnealingLR",
+    "num_workers": 0,
+    "prefetch_factor": null,
+    "val_ratio": 0.2,
+    "patience": 30
+  },
+  "model_bounds": {
+    "current_min": 8.0,
+    "current_max": 35.0
+  },
+  "artifacts": {
+    "best_path": ".\\checkpoints\\20251112_093917\\best.pth",
+    "last_fixed": ".\\checkpoints\\20251112_093917\\last.pth",
+    "scaler_path": ".\\checkpoints\\20251112_093917\\static_scaler.pkl"
+  },
+  "created": "2025-11-12T09:39:36.934755"
+}
